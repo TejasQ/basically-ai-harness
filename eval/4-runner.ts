@@ -8,9 +8,10 @@
 // swap either one without touching this file.
 // ─────────────────────────────────────────────
 
+import type { Api, Model, Models } from "@earendil-works/pi-ai";
 import type { TestCase } from "./1-dataset.js";
 import type { ScorerFn } from "./3-scorers.js";
-import { callModel } from "./2-model.js";
+import { callModel, evalModels } from "./2-model.js";
 
 export type RunResult = {
   id: string;
@@ -34,14 +35,16 @@ export type EvalRun = {
 
 export async function runEval(
   cases: TestCase[],
-  model: string,
-  scorer: ScorerFn
+  model: string | Model<Api>,
+  scorer: ScorerFn,
+  models: Models = evalModels
 ): Promise<EvalRun> {
+  const modelName = typeof model === "string" ? model : `${model.provider}/${model.id}`;
   const results: RunResult[] = [];
 
   for (const testCase of cases) {
     const start = Date.now();
-    const actual = await callModel(model, testCase.input);
+    const actual = await callModel(model, testCase.input, models);
     const latencyMs = Date.now() - start;
     const score = scorer(actual, testCase.expected);
 
@@ -66,5 +69,5 @@ export async function runEval(
   const avgScore = results.reduce((sum, r) => sum + r.score, 0) / total;
   const avgLatencyMs = results.reduce((sum, r) => sum + r.latencyMs, 0) / total;
 
-  return { model, results, passed, total, avgScore, avgLatencyMs };
+  return { model: modelName, results, passed, total, avgScore, avgLatencyMs };
 }

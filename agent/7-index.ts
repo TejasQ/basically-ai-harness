@@ -1,10 +1,11 @@
-import { createTools } from "./1-tools.js";
-import { createContext } from "./3-context.js";
-import { runLoop } from "./5-loop.js";
-import { BrowserSession } from "./browser.js";
+import {
+  printHarnessResult,
+  runHarness,
+  verifySuccessfulUpvote,
+} from "./6-harness.js";
 
-// try a shitty model
-const MODEL = "openai/gpt-3.5-turbo-0613";
+// Swap any OpenRouter model ID (or use "provider:modelId", e.g. "anthropic:claude-sonnet-4-6")
+const MODEL = process.env.MODEL ?? "openai/gpt-3.5-turbo-0613";
 
 const TASK = `
 Upvote a story on Hacker News.
@@ -18,18 +19,8 @@ Click its upvote arrow using the exact selector: a[id="up_STORYID"] (replace STO
 console.log(`Model: ${MODEL}`);
 console.log(`Task:  upvote on Hacker News\n`);
 
-const session = new BrowserSession();
+const result = await runHarness(TASK, MODEL, {
+  verify: verifySuccessfulUpvote,
+});
 
-try {
-  await session.open();
-
-  const tools = createTools(session);
-  const messages = createContext(TASK);
-  const result = await runLoop(MODEL, messages, tools);
-
-  console.log(`\nAnswer: ${result.answer}`);
-  console.log(`Stopped by: ${result.stoppedBy}`);
-  console.log(`Iterations: ${result.iterations}`);
-} finally {
-  await session.close();
-}
+printHarnessResult(result);
