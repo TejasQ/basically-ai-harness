@@ -26,6 +26,7 @@ Instead of hand-rolling OpenAI chat-completion loops, tool schemas, and provider
 ```
 eval/        ← the eval harness (powered by @earendil-works/pi-ai)
 agent/       ← the agent harness (powered by @earendil-works/pi-coding-agent)
+tests/       ← 8-lesson interactive Pi SDK tutorial testcases (no API key needed: `npm test`)
 ```
 
 ### `eval/` — test a model against known answers
